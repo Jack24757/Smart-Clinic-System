@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard pasien Smart Clinic System - pesan dan kelola jadwal dokter.">
+    <title>Dashboard Pasien | Smart Clinic System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+</head>
+<body data-page="patient" class="min-h-full bg-slate-50 font-sans text-slate-800 antialiased">
+    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+            <a href="patient.html" class="flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/20">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
+                    </svg>
+                </span>
+                <span class="hidden sm:block">
+                    <span class="block text-sm font-extrabold tracking-tight text-slate-900">Smart Clinic</span>
+                    <span class="block text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">Patient Portal</span>
+                </span>
+            </a>
+
+            <div class="flex items-center gap-3">
+                <div class="hidden items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2 sm:flex">
+                    <span data-user-initials class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-sm font-bold text-emerald-700">P</span>
+                    <span class="text-left">
+                        <span data-user-name class="block max-w-[180px] truncate text-sm font-semibold text-slate-800">Pasien</span>
+                        <span data-user-role class="block text-[11px] font-medium uppercase tracking-wide text-slate-400">Pasien</span>
+                    </span>
+                </div>
+                <button type="button" data-logout
+                        class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus:outline-none focus:ring-4 focus:ring-rose-500/10">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6A2.25 2.25 0 005.25 5.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M18 12H9m9 0l-3-3m3 3l-3 3"/>
+                    </svg>
+                    <span class="hidden sm:inline">Keluar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <section class="overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-700 via-teal-700 to-emerald-900 p-6 text-white shadow-xl shadow-emerald-900/10 sm:p-8">
+            <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                <div>
+                    <p class="text-sm font-semibold text-emerald-200">Dashboard Pasien</p>
+                    <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
+                        Halo, <span data-user-name>Pasien</span>.
+                    </h1>
+                    <p class="mt-3 max-w-2xl text-sm leading-6 text-emerald-50/90">
+                        Pilih dokter dan jadwal, cek sisa kuota antrean, lalu ambil nomor antrean Anda.
+                        Setiap slot dibatasi maksimal 15 pasien dan nomor dijamin unik antar pasien.
+                    </p>
+                </div>
+                <div class="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-100/80">Hari ini</p>
+                    <p id="todayLabel" class="mt-1 text-sm font-semibold text-white">-</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mt-6 grid gap-4 sm:grid-cols-3">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm font-semibold text-slate-500">Slot sisa kuota</p>
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+                        </svg>
+                    </span>
+                </div>
+                <p id="statAvailableSlots" class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">0</p>
+                <p class="mt-1 text-xs text-slate-400">Pada dokter &amp; tanggal terpilih</p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm font-semibold text-slate-500">Reservasi aktif</p>
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </span>
+                </div>
+                <p id="statActiveAppointments" class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">0</p>
+                <p class="mt-1 text-xs text-slate-400">Terkonfirmasi atau sedang check-in</p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm font-semibold text-slate-500">Kunjungan selesai</p>
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </span>
+                </div>
+                <p id="statCompletedAppointments" class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">0</p>
+                <p class="mt-1 text-xs text-slate-400">Riwayat kunjungan yang telah selesai</p>
+            </div>
+        </section>
+
+        <div class="mt-8 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3" role="tablist" aria-label="Navigasi dashboard pasien">
+            <button type="button" data-patient-tab="booking" role="tab" aria-selected="true"
+                    class="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-700 shadow-sm ring-1 ring-slate-200">
+                Pesan Jadwal
+            </button>
+            <button type="button" data-patient-tab="history" role="tab" aria-selected="false"
+                    class="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-500 transition hover:bg-white hover:text-slate-700">
+                Riwayat Reservasi
+            </button>
+        </div>
+
+        <!-- Booking panel -->
+        <section data-patient-panel="booking" class="mt-6 space-y-6" role="tabpanel" aria-label="Pesan Jadwal">
+            <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div class="flex flex-col gap-4 lg:flex-row lg:items-end">
+                    <div class="w-full lg:max-w-sm">
+                        <label for="doctorSelect" class="mb-1.5 block text-sm font-semibold text-slate-700">Pilih dokter</label>
+                        <select id="doctorSelect"
+                                class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15">
+                            <option value="">Memuat daftar dokter...</option>
+                        </select>
+                    </div>
+                    <div class="w-full lg:max-w-xs">
+                        <label for="scheduleDate" class="mb-1.5 block text-sm font-semibold text-slate-700">Tanggal kunjungan</label>
+                        <input id="scheduleDate" type="date"
+                               class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15">
+                    </div>
+                    <button id="searchSlotsBtn" type="button"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/30">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                        </svg>
+                        Cari Slot
+                    </button>
+                </div>
+
+                <div id="bookingAlert" hidden class="mt-4"></div>
+
+                <p class="mt-4 flex items-start gap-2 text-xs leading-5 text-slate-400">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008zM21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Slot yang tampil adalah jadwal yang belum terlewat. Badge merah menandakan kuota antrean
+                    sudah penuh dan tombol ambil antrean dinonaktifkan.
+                </p>
+            </div>
+
+            <div class="flex items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-extrabold tracking-tight text-slate-900">Slot Jadwal Tersedia</h2>
+                    <p id="slotSubtitle" class="mt-1 text-sm text-slate-500">Pilih dokter dan tanggal untuk melihat slot.</p>
+                </div>
+            </div>
+
+            <div id="slotLoading" class="hidden rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center text-sm font-medium text-slate-500">
+                Memuat slot jadwal...
+            </div>
+            <div id="slotGrid" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"></div>
+            <div id="slotEmpty" class="hidden"></div>
+        </section>
+
+        <!-- History panel -->
+        <section data-patient-panel="history" class="mt-6 hidden space-y-5" role="tabpanel" aria-label="Riwayat Reservasi">
+            <div class="flex flex-col justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-end sm:p-6">
+                <div>
+                    <h2 class="text-lg font-extrabold tracking-tight text-slate-900">Riwayat Reservasi Saya</h2>
+                    <p class="mt-1 text-sm text-slate-500">Semua reservasi milik akun Anda, terbaru di atas.</p>
+                </div>
+                <div class="flex flex-wrap items-end gap-3">
+                    <div>
+                        <label for="historyStatus" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Status</label>
+                        <select id="historyStatus"
+                                class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15">
+                            <option value="">Semua status</option>
+                            <option value="CONFIRMED">Terkonfirmasi</option>
+                            <option value="CHECKED_IN">Check-in</option>
+                            <option value="COMPLETED">Selesai</option>
+                            <option value="CANCELLED">Dibatalkan</option>
+                        </select>
+                    </div>
+                    <button id="refreshHistoryBtn" type="button"
+                            class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-500/10">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Muat Ulang
+                    </button>
+                </div>
+            </div>
+
+            <div id="historyAlert" hidden></div>
+            <div id="historyLoading" class="hidden rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center text-sm font-medium text-slate-500">
+                Memuat riwayat reservasi...
+            </div>
+            <div id="historyList" class="space-y-4"></div>
+            <div id="historyEmpty" class="hidden"></div>
+        </section>
+    </main>
+
+    <!-- Booking modal -->
+    <div id="bookingModal" data-modal aria-hidden="true"
+         class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div data-modal-backdrop class="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600">Konfirmasi Reservasi</p>
+                    <h3 class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">Periksa detail jadwal</h3>
+                </div>
+                <button type="button" data-modal-close
+                        class="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                        aria-label="Tutup modal">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="bookingModalAlert" hidden class="mt-4"></div>
+
+            <div class="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p id="bookingDoctor" class="text-base font-bold text-slate-900">-</p>
+                        <p id="bookingSpecialization" class="mt-0.5 text-sm text-slate-500">-</p>
+                    </div>
+                    <span id="bookingSlotBadge" class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                        Slot tersedia
+                    </span>
+                </div>
+                <dl class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-200 pt-4">
+                    <div>
+                        <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Tanggal</dt>
+                        <dd id="bookingDate" class="mt-1 text-sm font-semibold text-slate-800">-</dd>
+                    </div>
+                    <div>
+                        <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Jam</dt>
+                        <dd id="bookingTime" class="mt-1 text-sm font-semibold text-slate-800">-</dd>
+                    </div>
+                </dl>
+                <div class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-white px-3.5 py-2.5 ring-1 ring-inset ring-slate-200">
+                    <span class="text-xs font-semibold text-slate-500">Sisa kuota antrean</span>
+                    <span id="bookingQuota" class="text-sm font-extrabold text-emerald-700">-</span>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <label for="bookingNotes" class="mb-1.5 block text-sm font-semibold text-slate-700">
+                    Keluhan / catatan <span class="font-normal text-slate-400">(opsional)</span>
+                </label>
+                <textarea id="bookingNotes" rows="3" maxlength="1000"
+                          placeholder="Contoh: demam sejak dua hari, batuk, atau kontrol rutin."
+                          class="block w-full resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15"></textarea>
+            </div>
+
+            <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button type="button" data-modal-close
+                        class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-500/10">
+                    Batal
+                </button>
+                <button id="confirmBookingBtn" type="button"
+                        class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/30">
+                    Konfirmasi Booking
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="border-t border-slate-200 bg-white py-6">
+        <div class="mx-auto max-w-7xl px-4 text-center text-xs text-slate-400 sm:px-6 lg:px-8">
+            Smart Clinic System &middot; Reservasi aman dengan transaksi ACID &amp; row-level locking.
+        </div>
+    </footer>
+
+    <script type="module" src="js/patient.js"></script>
+</body>
+</html>

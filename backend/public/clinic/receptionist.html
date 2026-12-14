@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard resepsionis Smart Clinic System - kelola jadwal, antrean, dan rekam medis dasar.">
+    <title>Dashboard Resepsionis | Smart Clinic System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+</head>
+<body data-page="receptionist" class="min-h-full bg-slate-50 font-sans text-slate-800 antialiased">
+    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+            <a href="receptionist.html" class="flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700 text-white shadow-lg shadow-teal-700/20">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
+                    </svg>
+                </span>
+                <span class="hidden sm:block">
+                    <span class="block text-sm font-extrabold tracking-tight text-slate-900">Smart Clinic</span>
+                    <span class="block text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">Receptionist Desk</span>
+                </span>
+            </a>
+
+            <div class="flex items-center gap-3">
+                <div class="hidden items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2 sm:flex">
+                    <span data-user-initials class="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-100 text-sm font-bold text-teal-700">R</span>
+                    <span class="text-left">
+                        <span data-user-name class="block max-w-[180px] truncate text-sm font-semibold text-slate-800">Resepsionis</span>
+                        <span data-user-role class="block text-[11px] font-medium uppercase tracking-wide text-slate-400">Resepsionis</span>
+                    </span>
+                </div>
+                <button type="button" data-logout
+                        class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus:outline-none focus:ring-4 focus:ring-rose-500/10">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6A2.25 2.25 0 005.25 5.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M18 12H9m9 0l-3-3m3 3l-3 3"/>
+                    </svg>
+                    <span class="hidden sm:inline">Keluar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <section class="overflow-hidden rounded-3xl bg-gradient-to-br from-teal-800 via-cyan-900 to-slate-950 p-6 text-white shadow-xl shadow-teal-900/10 sm:p-8">
+            <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                <div>
+                    <p class="text-sm font-semibold text-teal-200">Dashboard Resepsionis</p>
+                    <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
+                        Selamat bertugas, <span data-user-name>Resepsionis</span>.
+                    </h1>
+                    <p class="mt-3 max-w-2xl text-sm leading-6 text-teal-50/90">
+                        Kelola jadwal praktik dokter, pantau antrean harian, verifikasi asuransi, dan lengkapi
+                        keluhan serta tanda vital dasar pasien.
+                    </p>
+                </div>
+                <div class="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-teal-100/80">Tanggal operasional</p>
+                    <p id="todayLabel" class="mt-1 text-sm font-semibold text-white">-</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-semibold text-slate-500">Antrean hari ini</p>
+                <p id="statQueueTotal" class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">0</p>
+                <p class="mt-1 text-xs text-slate-400">Seluruh reservasi pada tanggal terpilih</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-semibold text-slate-500">Menunggu check-in</p>
+                <p id="statWaiting" class="mt-3 text-3xl font-extrabold tracking-tight text-sky-700">0</p>
+                <p class="mt-1 text-xs text-slate-400">Reservasi berstatus CONFIRMED</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-semibold text-slate-500">Sedang dilayani</p>
+                <p id="statInService" class="mt-3 text-3xl font-extrabold tracking-tight text-amber-600">0</p>
+                <p class="mt-1 text-xs text-slate-400">Sudah check-in dan menunggu dokter</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-semibold text-slate-500">Rekam medis terisi</p>
+                <p id="statRecords" class="mt-3 text-3xl font-extrabold tracking-tight text-emerald-700">0</p>
+                <p class="mt-1 text-xs text-slate-400">Dari pasien CHECKED_IN / COMPLETED</p>
+            </div>
+        </section>
+
+        <div class="mt-8 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3" role="tablist" aria-label="Navigasi dashboard resepsionis">
+            <button type="button" data-receptionist-tab="queue" role="tab" aria-selected="true"
+                    class="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-teal-700 shadow-sm ring-1 ring-slate-200">
+                Antrean Reservasi
+            </button>
+            <button type="button" data-receptionist-tab="schedules" role="tab" aria-selected="false"
+                    class="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-500 transition hover:bg-white hover:text-slate-700">
+                Kelola Jadwal
+            </button>
+            <button type="button" data-receptionist-tab="records" role="tab" aria-selected="false"
+                    class="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-500 transition hover:bg-white hover:text-slate-700">
+                Rekam Medis Dasar
+            </button>
+        </div>
+
+        <!-- Queue panel -->
+        <section data-receptionist-panel="queue" class="mt-6 space-y-5" role="tabpanel" aria-label="Antrean Reservasi">
+            <div class="flex flex-col justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-end sm:p-6">
+                <div>
+                    <h2 class="text-lg font-extrabold tracking-tight text-slate-900">Antrean Reservasi Harian</h2>
+                    <p class="mt-1 text-sm text-slate-500">Check-in pasien, verifikasi asuransi, dan kelola status kunjungan.</p>
+                </div>
+                <div class="flex flex-wrap items-end gap-3">
+                    <div>
+                        <label for="queueDate" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Tanggal</label>
+                        <input id="queueDate" type="date"
+                               class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                    </div>
+                    <button id="refreshQueueBtn" type="button"
+                            class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-500/10">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Muat Ulang
+                    </button>
+                </div>
+            </div>
+
+            <div id="queueAlert" hidden></div>
+            <div id="queueLoading" class="hidden rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center text-sm font-medium text-slate-500">
+                Memuat antrean reservasi...
+            </div>
+
+            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                        <thead class="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+                            <tr>
+                                <th scope="col" class="px-5 py-3 font-semibold">Pasien</th>
+                                <th scope="col" class="px-5 py-3 font-semibold">Antrean</th>
+                                <th scope="col" class="px-5 py-3 font-semibold">Jadwal</th>
+                                <th scope="col" class="px-5 py-3 font-semibold">Kode</th>
+                                <th scope="col" class="px-5 py-3 font-semibold">Asuransi</th>
+                                <th scope="col" class="px-5 py-3 font-semibold">Status</th>
+                                <th scope="col" class="px-5 py-3 text-right font-semibold">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="queueTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="queueEmpty" class="hidden"></div>
+        </section>
+
+        <!-- Schedules panel -->
+        <section data-receptionist-panel="schedules" class="mt-6 hidden w-full max-w-full min-w-0 space-y-6" role="tabpanel" aria-label="Kelola Jadwal">
+            <div class="grid w-full min-w-0 gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+                <div class="w-full max-w-full min-w-0 overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <div>
+                        <h2 class="text-lg font-extrabold tracking-tight text-slate-900">Tambah Slot Jadwal</h2>
+                        <p class="mt-1 text-sm text-slate-500">Buat slot praktik baru untuk dokter.</p>
+                    </div>
+
+                    <div id="scheduleAlert" hidden class="mt-4"></div>
+
+                    <form id="createScheduleForm" class="mt-5 space-y-4">
+                        <div>
+                            <label for="scheduleDoctor" class="mb-1.5 block text-sm font-semibold text-slate-700">Dokter</label>
+                            <select id="scheduleDoctor" required
+                                    class="block w-full max-w-full box-border rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                                <option value="">Memuat dokter...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="scheduleDate" class="mb-1.5 block text-sm font-semibold text-slate-700">Tanggal praktik</label>
+                            <input id="scheduleDate" type="date" required
+                                   class="block w-full max-w-full box-border rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                        </div>
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="scheduleStart" class="mb-1.5 block text-sm font-semibold text-slate-700">Jam mulai</label>
+                                <input id="scheduleStart" type="time" required
+                                       class="block w-full max-w-full box-border rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                            </div>
+                            <div>
+                                <label for="scheduleEnd" class="mb-1.5 block text-sm font-semibold text-slate-700">Jam selesai</label>
+                                <input id="scheduleEnd" type="time" required
+                                       class="block w-full max-w-full box-border rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="scheduleMaxQuota" class="mb-1.5 block text-sm font-semibold text-slate-700">Batas maksimal antrean</label>
+                                <input id="scheduleMaxQuota" type="number" min="1" max="15" step="1" value="15" required
+                                       inputmode="numeric"
+                                       class="block w-full max-w-full box-border rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                                <p class="mt-1 text-[11px] font-medium text-slate-400">1&ndash;15 pasien per slot.</p>
+                            </div>
+                            <div>
+                                <label for="scheduleQueuePrefix" class="mb-1.5 block text-sm font-semibold text-slate-700">Kode awalan antrean</label>
+                                <input id="scheduleQueuePrefix" type="text" value="A" required maxlength="5"
+                                       pattern="[A-Za-z0-9]+" autocomplete="off"
+                                       placeholder="A"
+                                       class="block w-full max-w-full box-border rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm uppercase text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                                <p class="mt-1 text-[11px] font-medium text-slate-400">Contoh: A &rarr; A-01.</p>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="scheduleStatus" class="mb-1.5 block text-sm font-semibold text-slate-700">Status awal</label>
+                            <select id="scheduleStatus"
+                                    class="block w-full max-w-full box-border rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                                <option value="AVAILABLE">Tersedia (AVAILABLE)</option>
+                                <option value="CLOSED">Ditutup (CLOSED)</option>
+                            </select>
+                        </div>
+
+                        <button id="createScheduleBtn" type="submit"
+                                class="box-border inline-flex w-full max-w-full items-center justify-center rounded-xl bg-teal-700 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-teal-700/20 transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-500/30">
+                            Simpan Slot Jadwal
+                        </button>
+                    </form>
+                </div>
+
+                <div class="w-full max-w-full min-w-0 overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                        <div>
+                            <h2 class="text-lg font-extrabold tracking-tight text-slate-900">Daftar Slot Jadwal</h2>
+                            <p class="mt-1 text-sm text-slate-500">Seluruh status slot pada tanggal terpilih.</p>
+                        </div>
+                        <div class="flex w-full flex-wrap items-end gap-3 sm:w-auto">
+                            <div class="min-w-0 flex-1 sm:flex-none">
+                                <label for="scheduleListDate" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Tanggal</label>
+                                <input id="scheduleListDate" type="date"
+                                       class="block w-full max-w-full box-border rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15 sm:w-auto">
+                            </div>
+                            <button id="refreshSchedulesBtn" type="button"
+                                    class="box-border shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-500/10">
+                                Muat
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="scheduleListAlert" hidden class="mt-4"></div>
+                    <div id="scheduleLoading" class="mt-4 hidden rounded-2xl border border-slate-200 bg-slate-50 px-5 py-10 text-center text-sm font-medium text-slate-500">
+                        Memuat jadwal...
+                    </div>
+
+                    <div class="mt-4 w-full max-w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200">
+                        <div class="w-full overflow-x-auto">
+                            <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                                <thead class="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+                                    <tr>
+                                        <th scope="col" class="px-3 py-2.5 font-semibold sm:px-4 sm:py-3">Dokter</th>
+                                        <th scope="col" class="px-3 py-2.5 font-semibold sm:px-4 sm:py-3">Tanggal</th>
+                                        <th scope="col" class="px-3 py-2.5 font-semibold sm:px-4 sm:py-3">Jam</th>
+                                        <th scope="col" class="px-3 py-2.5 font-semibold sm:px-4 sm:py-3">Kuota &amp; Antrean</th>
+                                        <th scope="col" class="px-3 py-2.5 font-semibold sm:px-4 sm:py-3">Status</th>
+                                        <th scope="col" class="whitespace-nowrap px-3 py-2.5 text-right font-semibold sm:px-4 sm:py-3">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="scheduleTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="scheduleEmpty" class="mt-4 hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Medical records panel -->
+        <section data-receptionist-panel="records" class="mt-6 hidden space-y-5" role="tabpanel" aria-label="Rekam Medis Dasar">
+            <div class="flex flex-col justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-end sm:p-6">
+                <div>
+                    <h2 class="text-lg font-extrabold tracking-tight text-slate-900">Rekam Medis Dasar</h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Isi keluhan dan tanda vital pasien yang sudah check-in. Diagnosis dan resep tetap diisi dokter.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-end gap-3">
+                    <div>
+                        <label for="recordsDate" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Tanggal</label>
+                        <input id="recordsDate" type="date"
+                               class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                    </div>
+                    <button id="refreshRecordsBtn" type="button"
+                            class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-500/10">
+                        Muat Ulang
+                    </button>
+                </div>
+            </div>
+
+            <div id="recordsAlert" hidden></div>
+            <div id="recordsLoading" class="hidden rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center text-sm font-medium text-slate-500">
+                Memuat data rekam medis...
+            </div>
+
+            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                        <thead class="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+                            <tr>
+                                <th scope="col" class="px-5 py-3 font-semibold">Pasien</th>
+                                <th scope="col" class="px-5 py-3 font-semibold">Dokter</th>
+                                <th scope="col" class="px-5 py-3 font-semibold">Jadwal</th>
+                                <th scope="col" class="px-5 py-3 font-semibold">Status</th>
+                                <th scope="col" class="px-5 py-3 font-semibold">Rekam Medis</th>
+                                <th scope="col" class="px-5 py-3 text-right font-semibold">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="recordsEmpty" class="hidden"></div>
+        </section>
+    </main>
+
+    <!-- Edit schedule modal -->
+    <div id="scheduleModal" data-modal aria-hidden="true" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div data-modal-backdrop class="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-teal-600">Kelola Jadwal</p>
+                    <h3 class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">Edit Slot Jadwal</h3>
+                </div>
+                <button type="button" data-modal-close
+                        class="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                        aria-label="Tutup modal">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="scheduleModalAlert" hidden class="mt-4"></div>
+
+            <form id="editScheduleForm" class="mt-5 space-y-4">
+                <input id="editScheduleId" type="hidden">
+                <div>
+                    <label for="editScheduleDoctor" class="mb-1.5 block text-sm font-semibold text-slate-700">Dokter</label>
+                    <select id="editScheduleDoctor" required
+                            class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15"></select>
+                </div>
+                <div>
+                    <label for="editScheduleDate" class="mb-1.5 block text-sm font-semibold text-slate-700">Tanggal praktik</label>
+                    <input id="editScheduleDate" type="date" required
+                           class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="editScheduleStart" class="mb-1.5 block text-sm font-semibold text-slate-700">Jam mulai</label>
+                        <input id="editScheduleStart" type="time" required
+                               class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                    </div>
+                    <div>
+                        <label for="editScheduleEnd" class="mb-1.5 block text-sm font-semibold text-slate-700">Jam selesai</label>
+                        <input id="editScheduleEnd" type="time" required
+                               class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                    </div>
+                </div>
+                <div>
+                    <label for="editScheduleStatus" class="mb-1.5 block text-sm font-semibold text-slate-700">Status</label>
+                    <select id="editScheduleStatus"
+                            class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                        <option value="AVAILABLE">Tersedia (AVAILABLE)</option>
+                        <option value="CLOSED">Ditutup (CLOSED)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+                    <button type="button" data-modal-close
+                            class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
+                        Batal
+                    </button>
+                    <button id="saveScheduleBtn" type="submit"
+                            class="inline-flex items-center justify-center rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-teal-700/20 transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-500/30">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quota modal -->
+    <div id="quotaModal" data-modal aria-hidden="true" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div data-modal-backdrop class="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"></div>
+        <div class="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-teal-600">Kelola Jadwal</p>
+                    <h3 class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">Atur Kuota Antrean</h3>
+                    <p id="quotaScheduleInfo" class="mt-1 text-sm text-slate-500">-</p>
+                </div>
+                <button type="button" data-modal-close
+                        class="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                        aria-label="Tutup modal">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="quotaAlert" hidden class="mt-4"></div>
+
+            <div class="mt-4 rounded-2xl border border-teal-100 bg-teal-50 px-4 py-3">
+                <div class="flex items-center justify-between gap-3">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-teal-700">Antrean terisi</p>
+                    <p id="quotaFilledLabel" class="font-mono text-sm font-extrabold text-teal-800">0 / 15</p>
+                </div>
+                <div class="mt-2 h-2 overflow-hidden rounded-full bg-white/80 ring-1 ring-inset ring-teal-100">
+                    <div id="quotaProgressBar" class="h-full rounded-full bg-teal-600 transition-all" style="width: 0%"></div>
+                </div>
+                <div id="quotaNumberList" class="mt-3 flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <form id="quotaForm" class="mt-5 space-y-4">
+                <input id="quotaScheduleId" type="hidden">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="quotaMax" class="mb-1.5 block text-sm font-semibold text-slate-700">Batas maksimal antrean</label>
+                        <input id="quotaMax" type="number" min="1" max="15" step="1" required inputmode="numeric"
+                               class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                        <p class="mt-1 text-[11px] font-medium text-slate-400">Minimal 1, maksimal 15 pasien.</p>
+                    </div>
+                    <div>
+                        <label for="quotaPrefix" class="mb-1.5 block text-sm font-semibold text-slate-700">Kode awalan antrean</label>
+                        <input id="quotaPrefix" type="text" required maxlength="5" pattern="[A-Za-z0-9]+"
+                               autocomplete="off" placeholder="A"
+                               class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm uppercase text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                        <p class="mt-1 text-[11px] font-medium text-slate-400">Contoh: A &rarr; A-01.</p>
+                    </div>
+                </div>
+
+                <p class="rounded-xl bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-700">
+                    Kuota tidak dapat diturunkan di bawah jumlah antrean yang sudah terisi. Perubahan prefix
+                    akan menyelaraskan nomor antrean pasien yang sudah terdaftar.
+                </p>
+
+                <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+                    <button type="button" data-modal-close
+                            class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
+                        Batal
+                    </button>
+                    <button id="saveQuotaBtn" type="submit"
+                            class="inline-flex items-center justify-center rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-teal-700/20 transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-500/30">
+                        Simpan Kuota
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Medical record modal -->
+    <div id="medicalRecordModal" data-modal aria-hidden="true" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div data-modal-backdrop class="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"></div>
+        <div class="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-teal-600">Rekam Medis Dasar</p>
+                    <h3 id="medicalRecordModalTitle" class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">Input Rekam Medis</h3>
+                    <p id="medicalRecordSubtitle" class="mt-1 text-sm text-slate-500">-</p>
+                </div>
+                <button type="button" data-modal-close
+                        class="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                        aria-label="Tutup modal">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="medicalRecordAlert" hidden class="mt-4"></div>
+
+            <form id="medicalRecordForm" class="mt-5 space-y-4">
+                <div>
+                    <label for="medicalSymptoms" class="mb-1.5 block text-sm font-semibold text-slate-700">Keluhan utama</label>
+                    <textarea id="medicalSymptoms" rows="3" required maxlength="5000"
+                              placeholder="Contoh: demam, batuk berdahak, nyeri kepala sejak 3 hari."
+                              class="block w-full resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15"></textarea>
+                </div>
+
+                <div>
+                    <label for="medicalVitalSigns" class="mb-1.5 block text-sm font-semibold text-slate-700">
+                        Tanda vital dasar <span class="font-normal text-slate-400">(opsional)</span>
+                    </label>
+                    <input id="medicalVitalSigns" type="text" maxlength="255"
+                           placeholder="Contoh: TD 120/80 mmHg, suhu 37.5 C, nadi 88 bpm"
+                           class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15">
+                </div>
+
+                <div id="medicalDoctorFields" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                    <p class="text-xs font-bold uppercase tracking-wide text-slate-400">Catatan dokter (hanya baca)</p>
+                    <dl class="mt-3 space-y-3">
+                        <div>
+                            <dt class="text-xs font-semibold text-slate-500">Diagnosis</dt>
+                            <dd id="medicalDiagnosis" class="mt-1 whitespace-pre-line text-sm text-slate-700">-</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs font-semibold text-slate-500">Resep / tindakan</dt>
+                            <dd id="medicalPrescription" class="mt-1 whitespace-pre-line text-sm text-slate-700">-</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <p class="rounded-xl bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-700">
+                    Resepsionis hanya dapat mengisi keluhan dan tanda vital dasar. Diagnosis serta resep merupakan kewenangan dokter.
+                </p>
+
+                <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+                    <button type="button" data-modal-close
+                            class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
+                        Batal
+                    </button>
+                    <button id="saveMedicalRecordBtn" type="submit"
+                            class="inline-flex items-center justify-center rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-teal-700/20 transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-500/30">
+                        Simpan Rekam Medis
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="border-t border-slate-200 bg-white py-6">
+        <div class="mx-auto max-w-7xl px-4 text-center text-xs text-slate-400 sm:px-6 lg:px-8">
+            Smart Clinic System &middot; Operasional resepsionis terhubung langsung ke API Laravel.
+        </div>
+    </footer>
+
+    <script type="module" src="js/receptionist.js"></script>
+</body>
+</html>
